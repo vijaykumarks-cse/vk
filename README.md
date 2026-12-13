@@ -1,88 +1,176 @@
-# vk
+9.  
+const express = require("express"), mongoose = require("mongoose"); 
+const passport = require("passport"), Local = require("passport
+local").Strategy; 
+const app = express(); 
+app.use(express.json(), express.urlencoded({ extended: false }), 
+passport.initialize()); 
+mongoose.connect("mongodb://127.0.0.1:27017/FSD"); 
+const User = mongoose.model("User", new mongoose.Schema({ user: String, 
+password: String })); 
+passport.use(new Local({ usernameField: "user" }, async (user, pass, 
+done) => { 
+try { let u = await User.findOne({ user, password: pass }); done(null, u 
+|| false); } 
+catch (err) { done(err); } 
+})); 
+app.post("/register", async (req, res) => { 
+try { await User.create(req.body); res.send("Registered"); } 
+catch (err) { res.status(400).send("Registration Failed"); } 
+}); 
+app.post("/login", passport.authenticate("local", { session: false }), 
+(req, res) => res.send("Login Successful")); 
+app.get("/", (req, res) => res.send("Passport Login App")); 
+app.get("/profile", (req, res) => res.send("User Profile")); 
+app.post("/logout", (req, res) => res.send("Logout Successful")); 
+app.listen(4000, () => console.log("Server running at 
+http://localhost:4000"));
 
-Exp 1:
-const express = require("express");
-const app = express();
-const logger = (req, res, next) => {
- console.log("Method:", req.method, "URL:", req.url);
- next();
-};
-app.use("/college/students", logger);
-app.get("/college/students", (req, res) => res.send("Student Home Page"));
-app.get("/college/students/profile/view", (req, res) => res.send("Student Profile View Page"));
-app.get("/college/students/profile/:id", (req, res) => res.send("Student Profile ID: " + req.params.id));
-app.get("/college/marks/view", (req, res) => res.send("Student Marks View Page"));
-app.get("/college/marks/:id", (req, res) => res.send("Marks of Student ID: " + req.params.id));
+1. Post : Register: http://localhost:4000/register  
+2. Post: http://localhost:4000/login  
+3. Get: http://localhost:4000/  
+4. Get :Profile: http://localhost:4000/profile  
+5. post: http://localhost:4000/logout
 
-Exp 2:
-const express = require("express");
-const { body, validationResult } = require("express-validator");
-const app = express();
-app.use(express.json());
-app.post("/user/register", [
- body("name").notEmpty().withMessage("Name is required"),
- body("email").isEmail().withMessage("Invalid email format"),
- body("age").isInt({ min: 18 }).withMessage("Age must be at least 18"),
-], (req, res) => {
- const errors = validationResult(req);
- if (!errors.isEmpty()) return res.status(400).json({ errors: errors.array() });
- res.send("Validation Successful");
-});
-app.listen(3000);
+ 
+10.   
+const express = require("express"), mongoose = require("mongoose"); 
+const app = express(); app.use(express.json());  
+mongoose.connect("mongodb://127.0.0.1:27017/FSD");  
+const User = mongoose.model("User", new mongoose.Schema({ user: String, 
+role: String }));  
+app.post("/register", async (req, res) => { 
+await User.create(req.body); res.send("User 
+Saved");  
+}); const checkRole = role => async (req, res, next) => { 
+let u = await User.findOne({ user: req.params.user, role }); 
+u ? next() : res.send("Access Denied");  
+};  
+app.get("/admin/:user", checkRole("admin"), (req, res) => 
+res.send("Welcome Admin"));  
+app.get("/user/:user", checkRole("user"), (req, res) => res.send("Welcome 
+User"));  
+app.listen(4000, () => console.log("Server running at 
+http://localhost:4000"));
 
-Exp 3:
-const express = require("express");
-const mongoose = require("mongoose");
-const app = express();
-app.use(express.json());
-mongoose.connect("mongodb://127.0.0.1:27017/studentDB");
-const Student = mongoose.model("Student", new mongoose.Schema({
- name: String, usn: { type: String, unique: true }, branch: String, semester: Number
-}));
-app.post("/students", async (req, res) => res.status(201).json(await Student.create(req.body)));
-app.get("/students", async (req, res) => res.json(await Student.find()));
-app.listen(3000);
+ 
+1. Register Admin  -
+ POST  - URL: http://localhost:4000/register 
+{  
+"user": "admin1",  
+"role": "admin"  
+}  
+Output: User Saved  
+3. Access Admin  - Method:
+4.  GET  - URL: http://localhost:4000/admin/admin1
+ - Output: Welcome Admin  
+5. Register User
+    POST  - URL: http://localhost:4000/register   
+{  
+"user": "student1",  
+"role": "user"  
+}  
+Output: User Saved
+6. Access User
+GET  - URL: http://localhost:4000/user/student1
+Output: Welcome User  
+7. Check Access Denied
+GET  - URL: http://localhost:4000/admin/student1
+ - Output: Access Denied
 
-Exp 4:
 
-const express = require("express");
-const mongoose = require("mongoose");
-const app = express();
-app.use(express.json());
-mongoose.connect("mongodb://127.0.0.1:27017/studentDB");
-const Student = mongoose.model("Student", new mongoose.Schema({
- name: String, usn: { type: String, unique: true }, branch: String, semester: Number
-}));
-app.post("/students", async (req, res) => res.status(201).json(await Student.create(req.body)));
-app.get("/students", async (req, res) => res.json(await Student.find()));
-app.put("/students/:usn", async (req, res) =>
- res.json(await Student.findOneAndUpdate({ usn: req.params.usn }, req.body, { returnDocument: "after" })));
-app.delete("/students/:usn", async (req, res) =>
- res.json(await Student.findOneAndDelete({ usn: req.params.usn })));
+11.  not need of mongoDB 
+const express = require("express"), session = require("express-session"); 
+const app = express(); app.use(express.json(),  
+session({secret:"vvce",resave:false,saveUninitialized:false})); 
+const user = {username:"rohith",password:"rohith@123"}; 
+app.post("/login",(req,res)=>{  
+if(req.body.username==user.username && req.body.password==user.password){ 
+req.session.user=user.username;req.session.visits=0; return 
+res.send("Logged In");  
+}  
+res.send("Invalid Login");  
+});  
+app.get("/dashboard",(req,res)=>res.send(req.session.user?"Welcome  
+"+req.session.user:"Please Login")); 
+app.get("/profile",(req,res)=>{  
+if(!req.session.user)return res.send("Please Login"); 
+req.session.visits++;res.send("User: "+req.session.user+", Visits:  
+"+req.session.visits);  
+});  
+app.post("/logout",(req,res)=>req.session.destroy(()=>res.send("Logged 
+Out")));  
+app.listen(3000,()=>console.log("Server running on port 3000"));
 
-Exp 5:
-
-const express = require("express");
-const mongoose = require("mongoose");
-const bcrypt = require("bcryptjs");
-const app = express();
-app.use(express.json());
-mongoose.connect("mongodb://127.0.0.1:27017/authDB");
-const User = mongoose.model("User", new mongoose.Schema({
- username: { type: String, unique: true },
- passwordHash: String
-}));
-app.post("/auth/register", async (req, res) => {
- const { username, password } = req.body;
- const passwordHash = await bcrypt.hash(password, 10);
- await User.create({ username, passwordHash });
- res.status(201).send("User registered successfully");
-});
-app.post("/auth/login", async (req, res) => {
- const { username, password } = req.body;
- const user = await User.findOne({ username });
- if (!user || !(await bcrypt.compare(password, user.passwordHash)))
- return res.status(401).send("Invalid username or password");
- res.send("Login successful");
-});
-app.listen(3000);
+1. Login  - POST  - http://localhost:3000/login  
+JSON:{"username":"rohith","password":"rohith@123"}  
+2. Access Dashboard  - GET  - http://localhost:3000/dashboard  
+3. Access Profile  - GET  - http://localhost:3000/profile  
+4. Track Visits (Send Same Request Again)  - GET  - http://localhost:3000/profile  
+5. Logout  - POST  - http://localhost:3000/logout  
+6. Access Dashboard After Logout - 
+GET  - http://localhost:3000/dashboard   
+ 
+ 
+ 
+  
+12. 
+ 
+ const express = require("express"), mongoose = require("mongoose"); 
+const jwt = require("jsonwebtoken"), app = express(); const secret 
+= "vvce"; app.use(express.json());  
+mongoose.connect("mongodb://127.0.0.1:27017/FSD"); const User = 
+mongoose.model("User", new mongoose.Schema({ username: String, 
+password: String })); app.post("/register", async (req, res) => {  
+await User.create(req.body);  res.send("Registered");  
+}); app.post("/login", async (req, res) => 
+{  let u = await User.findOne(req.body);  
+if (!u) return res.send("Invalid Login");  
+ res.json({ token: jwt.sign({ username: u.username }, secret) });  
+});  
+app.get("/profile", (req, res) => {  
+try {  
+ let t = req.headers.authorization.split(" ")[1];  
+ res.send("Access granted to protected profile: " + jwt.verify(t, 
+secret).username);  
+ } catch { res.send("Invalid Token"); }  
+});  
+app.listen(3000, () => console.log("Server running"));  
+  
+  
+ 1.POST  
+ http://localhost:3000/register  
+  
+{"username":"vijay","password":"vijay6789"}  
+  
+  
+2. Login API  
+POST http://localhost:3000/login  
+{"token":"YOUR_GENERATED_TOKEN"}  
+  
+  
+3. Access Protected Profile
+4. - GET http://localhost:3000/profile
+- Authorization → Bearer Token  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
