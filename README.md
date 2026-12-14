@@ -80,27 +80,29 @@ GET  - URL: http://localhost:4000/admin/student1
 
 
 11.  not need of mongoDB 
-const express = require("express"), session = require("express-session"); 
-const app = express(); app.use(express.json(),  
-session({secret:"vvce",resave:false,saveUninitialized:false})); 
-const user = {username:"rohith",password:"rohith@123"}; 
-app.post("/login",(req,res)=>{  
-if(req.body.username==user.username && req.body.password==user.password){ 
-req.session.user=user.username;req.session.visits=0; return 
-res.send("Logged In");  
-}  
-res.send("Invalid Login");  
-});  
-app.get("/dashboard",(req,res)=>res.send(req.session.user?"Welcome  
-"+req.session.user:"Please Login")); 
-app.get("/profile",(req,res)=>{  
-if(!req.session.user)return res.send("Please Login"); 
-req.session.visits++;res.send("User: "+req.session.user+", Visits:  
-"+req.session.visits);  
-});  
-app.post("/logout",(req,res)=>req.session.destroy(()=>res.send("Logged 
-Out")));  
+
+const express = require("express");
+const session = require("express-session");
+const app = express();
+app.use(express.json());
+app.use(session({secret:"vvce",resave:false,saveUninitialized:false}));
+const user = {username:"rohith",password:"rohith@123"};
+app.post("/login",(req,res)=>{
+if(req.body.username===user.username && req.body.password===user.password){
+req.session.user=user.username;req.session.visits=0;return res.send("Logged In");
+}
+res.send("Invalid Login");
+});
+app.get("/dashboard",(req,res)=>res.send(req.session.user?"Welcome "+req.session.user:"Please Login"));
+app.get("/profile",(req,res)=>{
+if(!req.session.user)return res.send("Please Login");
+req.session.visits++;res.send("User: "+req.session.user+", Visits: "+req.session.visits);
+});
+app.post("/logout",(req,res)=>req.session.destroy(()=>res.send("Logged Out")));
 app.listen(3000,()=>console.log("Server running on port 3000"));
+
+ 
+
 
 1. Login  - POST  - http://localhost:3000/login  
 JSON:{"username":"rohith","password":"rohith@123"}  
