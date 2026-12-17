@@ -1,178 +1,226 @@
-9.  
-const express = require("express"), mongoose = require("mongoose"); 
-const passport = require("passport"), Local = require("passport
-local").Strategy; 
-const app = express(); 
-app.use(express.json(), express.urlencoded({ extended: false }), 
-passport.initialize()); 
-mongoose.connect("mongodb://127.0.0.1:27017/FSD"); 
-const User = mongoose.model("User", new mongoose.Schema({ user: String, 
-password: String })); 
-passport.use(new Local({ usernameField: "user" }, async (user, pass, 
-done) => { 
-try { let u = await User.findOne({ user, password: pass }); done(null, u 
-|| false); } 
-catch (err) { done(err); } 
-})); 
-app.post("/register", async (req, res) => { 
-try { await User.create(req.body); res.send("Registered"); } 
-catch (err) { res.status(400).send("Registration Failed"); } 
-}); 
-app.post("/login", passport.authenticate("local", { session: false }), 
-(req, res) => res.send("Login Successful")); 
-app.get("/", (req, res) => res.send("Passport Login App")); 
-app.get("/profile", (req, res) => res.send("User Profile")); 
-app.post("/logout", (req, res) => res.send("Logout Successful")); 
-app.listen(4000, () => console.log("Server running at 
-http://localhost:4000"));
+4.
+import java.util.*;
 
-1. Post : Register: http://localhost:4000/register  
-2. Post: http://localhost:4000/login  
-3. Get: http://localhost:4000/  
-4. Get :Profile: http://localhost:4000/profile  
-5. post: http://localhost:4000/logout
+public class BellmanFordPathVector {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int INF = 99999;
 
- 
-10.   
-const express = require("express"), mongoose = require("mongoose"); 
-const app = express(); app.use(express.json());  
-mongoose.connect("mongodb://127.0.0.1:27017/FSD");  
-const User = mongoose.model("User", new mongoose.Schema({ user: String, 
-role: String }));  
-app.post("/register", async (req, res) => { 
-await User.create(req.body); res.send("User 
-Saved");  
-}); const checkRole = role => async (req, res, next) => { 
-let u = await User.findOne({ user: req.params.user, role }); 
-u ? next() : res.send("Access Denied");  
-};  
-app.get("/admin/:user", checkRole("admin"), (req, res) => 
-res.send("Welcome Admin"));  
-app.get("/user/:user", checkRole("user"), (req, res) => res.send("Welcome 
-User"));  
-app.listen(4000, () => console.log("Server running at 
-http://localhost:4000"));
+        System.out.print("Enter vertices: ");
+        int n = sc.nextInt();
 
- 
-1. Register Admin  -
- POST  - URL: http://localhost:4000/register 
-{  
-"user": "admin1",  
-"role": "admin"  
-}  
-Output: User Saved  
-3. Access Admin  - Method:
-4.  GET  - URL: http://localhost:4000/admin/admin1
- - Output: Welcome Admin  
-5. Register User
-    POST  - URL: http://localhost:4000/register   
-{  
-"user": "student1",  
-"role": "user"  
-}  
-Output: User Saved
-6. Access User
-GET  - URL: http://localhost:4000/user/student1
-Output: Welcome User  
-7. Check Access Denied
-GET  - URL: http://localhost:4000/admin/student1
- - Output: Access Denied
+        int[][] a = new int[n][n];
+        int[] d = new int[n];
+        String[] path = new String[n];
 
+        System.out.println("Enter cost matrix:");
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                a[i][j] = sc.nextInt();
 
-11.  not need of mongoDB 
+        System.out.print("Enter source: ");
+        int s = sc.nextInt();
 
-const express = require("express");
-const session = require("express-session");
-const app = express();
-app.use(express.json());
-app.use(session({secret:"vvce",resave:false,saveUninitialized:false}));
-const user = {username:"rohith",password:"rohith@123"};
-app.post("/login",(req,res)=>{
-if(req.body.username===user.username && req.body.password===user.password){
-req.session.user=user.username;req.session.visits=0;return res.send("Logged In");
+        Arrays.fill(d, INF);
+        d[s] = 0;
+        path[s] = "" + s;
+
+        for (int k = 1; k < n; k++)
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < n; j++)
+                    if (d[i] != INF && a[i][j] != INF &&
+                        d[i] + a[i][j] < d[j]) {
+                        d[j] = d[i] + a[i][j];
+                        path[j] = path[i] + " -> " + j;
+                    }
+
+        System.out.println("Shortest Paths:");
+        for (int i = 0; i < n; i++)
+            if (d[i] == INF)
+                System.out.println(i + ": No path");
+            else
+                System.out.println(i + ": Cost = " + d[i] +
+                        ", Path = " + path[i]);
+
+        sc.close();
+    }
 }
-res.send("Invalid Login");
-});
-app.get("/dashboard",(req,res)=>res.send(req.session.user?"Welcome "+req.session.user:"Please Login"));
-app.get("/profile",(req,res)=>{
-if(!req.session.user)return res.send("Please Login");
-req.session.visits++;res.send("User: "+req.session.user+", Visits: "+req.session.visits);
-});
-app.post("/logout",(req,res)=>req.session.destroy(()=>res.send("Logged Out")));
-app.listen(3000,()=>console.log("Server running on port 3000"));
-
- 
 
 
-1. Login  - POST  - http://localhost:3000/login  
-JSON:{"username":"rohith","password":"rohith@123"}  
-2. Access Dashboard  - GET  - http://localhost:3000/dashboard  
-3. Access Profile  - GET  - http://localhost:3000/profile  
-4. Track Visits (Send Same Request Again)  - GET  - http://localhost:3000/profile  
-5. Logout  - POST  - http://localhost:3000/logout  
-6. Access Dashboard After Logout - 
-GET  - http://localhost:3000/dashboard   
- 
- 
- 
-  
-12. 
- 
- const express = require("express"), mongoose = require("mongoose"); 
-const jwt = require("jsonwebtoken"), app = express(); const secret 
-= "vvce"; app.use(express.json());  
-mongoose.connect("mongodb://127.0.0.1:27017/FSD"); const User = 
-mongoose.model("User", new mongoose.Schema({ username: String, 
-password: String })); app.post("/register", async (req, res) => {  
-await User.create(req.body);  res.send("Registered");  
-}); app.post("/login", async (req, res) => 
-{  let u = await User.findOne(req.body);  
-if (!u) return res.send("Invalid Login");  
- res.json({ token: jwt.sign({ username: u.username }, secret) });  
-});  
-app.get("/profile", (req, res) => {  
-try {  
- let t = req.headers.authorization.split(" ")[1];  
- res.send("Access granted to protected profile: " + jwt.verify(t, 
-secret).username);  
- } catch { res.send("Invalid Token"); }  
-});  
-app.listen(3000, () => console.log("Server running"));  
-  
-  
- 1.POST  
- http://localhost:3000/register  
-  
-{"username":"vijay","password":"vijay6789"}  
-  
-  
-2. Login API  
-POST http://localhost:3000/login  
-{"token":"YOUR_GENERATED_TOKEN"}  
-  
-  
-3. Access Protected Profile
-4. - GET http://localhost:3000/profile
-- Authorization → Bearer Token  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
-  
+
+
+5.
+
+serverfile 
+
+import java.io.*;
+import java.net.*;
+
+public class FileServer {
+    public static void main(String[] args) throws Exception {
+        ServerSocket ss = new ServerSocket(5000);
+        System.out.println("Server waiting...");
+        Socket s = ss.accept();
+
+        BufferedReader in = new BufferedReader(
+            new InputStreamReader(s.getInputStream()));
+
+        PrintWriter out = new PrintWriter(
+            s.getOutputStream(), true);
+
+        File f = new File(in.readLine());
+
+        if (f.isFile()) {
+            BufferedReader br = new BufferedReader(
+                new FileReader(f));
+
+            String line;
+            while ((line = br.readLine()) != null)
+                out.println(line);
+
+            br.close();
+        } else
+            out.println("File not found");
+
+        s.close();
+        ss.close();
+    }
+}
+
+
+clientfile
+
+import java.io.*;
+import java.net.*;
+import java.util.*;
+
+public class FileClient {
+    public static void main(String[] args) throws Exception {
+        Socket s = new Socket("localhost", 5000);
+        Scanner sc = new Scanner(System.in);
+
+        PrintWriter out = new PrintWriter(
+            s.getOutputStream(), true);
+
+        BufferedReader in = new BufferedReader(
+            new InputStreamReader(s.getInputStream()));
+
+        System.out.print("Enter file name: ");
+        out.println(sc.nextLine());
+
+        String line;
+        while ((line = in.readLine()) != null)
+            System.out.println(line);
+
+        s.close();
+        sc.close();
+    }
+}
+
+
+6.
+
+udpserver
+
+import java.net.*;
+import java.util.*;
+
+public class UDPServer {
+    public static void main(String[] args) throws Exception {
+        DatagramSocket s = new DatagramSocket(5000);
+        Scanner sc = new Scanner(System.in);
+        InetAddress ip = InetAddress.getByName("localhost");
+
+        while (true) {
+            System.out.print("Enter message: ");
+            String msg = sc.nextLine();
+            byte[] b = msg.getBytes();
+
+            s.send(new DatagramPacket(b, b.length, ip, 5001));
+
+            if (msg.equalsIgnoreCase("exit"))
+                break;
+        }
+
+        s.close();
+        sc.close();
+    }
+}
+
+
+
+udpclient 
+
+
+import java.net.*;
+
+public class UDPClient {
+    public static void main(String[] args) throws Exception {
+        DatagramSocket s = new DatagramSocket(5001);
+        System.out.println("Waiting for messages...");
+
+        while (true) {
+            byte[] b = new byte[1024];
+            DatagramPacket p = new DatagramPacket(b, b.length);
+            s.receive(p);
+
+            String msg = new String(b, 0, p.getLength());
+            System.out.println("Server: " + msg);
+
+            if (msg.equalsIgnoreCase("exit"))
+                break;
+        }
+
+        s.close();
+    }
+}
+
+
+
+7.
+
+
+import java.util.*;
+
+public class LeakyBucket {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter capacity: ");
+        int c = sc.nextInt();
+
+        System.out.print("Enter output rate: ");
+        int r = sc.nextInt();
+
+        System.out.print("Enter number of packets: ");
+        int n = sc.nextInt(), b = 0;
+
+        for (int i = 1; i <= n; i++) {
+            System.out.print("Enter packet size: ");
+            b += sc.nextInt();
+
+            if (b > c) {
+                System.out.println("Overflow: " + (b - c));
+                b = c;
+            }
+
+            int sent = Math.min(b, r);
+            b -= sent;
+
+            System.out.println("Transmitted: " + sent);
+            System.out.println("Remaining: " + b);
+        }
+
+        while (b > 0) {
+            int sent = Math.min(b, r);
+            b -= sent;
+
+            System.out.println("Transmitted: " + sent);
+            System.out.println("Remaining: " + b);
+        }
+
+        System.out.println("Success");
+        sc.close();
+    }
+}
+
